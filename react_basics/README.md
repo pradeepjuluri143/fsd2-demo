@@ -172,9 +172,9 @@ npm run dev
 ```text
 my-react-app/
 ├── node_modules/       # Installed dependencies
-├── public/             # Static assets (favicons, images, etc.)
+├── public/             # Static unprocessed assets (favicon, robots.txt, etc.)
 ├── src/                # Application source code
-│   ├── assets/         # Images, fonts, styles
+│   ├── assets/         # Processed assets (images, fonts, styles imported in JS)
 │   ├── components/     # Reusable React components
 │   ├── App.jsx         # Main App component
 │   └── main.jsx        # Entry point DOM rendering
@@ -183,6 +183,19 @@ my-react-app/
 ├── vite.config.js      # Vite build configuration
 └── README.md           # Project documentation
 ```
+
+---
+
+## 🖼️ Difference Between `public/` and `src/assets/`
+
+| Feature | `public/` Folder | `src/assets/` Folder |
+| :--- | :--- | :--- |
+| **Processing** | **Unprocessed**: Copied as-is directly into build output (`dist/`). | **Processed & Bundled**: Processed, minified, and optimized by build tools (Vite/Webpack). |
+| **Usage / Syntax** | Referenced via absolute path: `<img src="/logo.png" />` (No `import`). | Imported in JS/JSX: `import logo from './assets/logo.png'` or referenced in CSS. |
+| **Caching & Hashing** | Static file names. No cache-busting hashes. | Generates unique content hashes (e.g. `logo-a1b2c3.png`) for optimal browser caching. |
+| **Build-time Check** | Missing files result in **404 runtime errors** (not caught during build). | Missing files trigger **compile-time build errors**, preventing broken links in production. |
+| **Asset Inlining** | Never inlined. Always served as separate network requests. | Small files (e.g. <4KB) can be auto-inlined as Base64 data URIs to reduce HTTP requests. |
+| **Best Used For** | `favicon.ico`, `robots.txt`, `manifest.json`, static JSON files, dynamic paths. | Component images, icons, logos, custom fonts, CSS/SCSS modules. |
 
 ---
 
@@ -195,3 +208,4 @@ my-react-app/
 | **Run Dev Server** | `npm run dev` |
 | **Build for Production** | `npm run build` |
 | **Preview Build** | `npm run preview` |
+
