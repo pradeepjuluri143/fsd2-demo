@@ -7,15 +7,45 @@ const app = express();
 app.set('view engine', 'ejs');
 
 // Middleware
-app.use(express.urlencoded({ extended: true }));
-app.use(cookieParser()); // i) Required to read/write cookies
 
-// ii) Maintain Sessions
+// express.urlencoded({ extended: true }):
+// ----------------------------------------
+// 1. Purpose: Parses incoming HTTP POST requests with URL-encoded data (from HTML forms: application/x-www-form-urlencoded).
+// 2. Functionality: Reads the request body stream and populates `req.body` with a JavaScript object (e.g., req.body.username, req.body.password). Without this middleware, `req.body` would be undefined!
+// 3. `extended: true`: Uses the 'qs' library to parse data, allowing rich/nested objects and arrays in form submissions.
+//    (If set to `false`, it uses the native 'querystring' library which only parses basic strings/arrays).
+app.use(express.urlencoded({ extended: true }));
+
+app.use(cookieParser()); // Required to read/write signed and unsigned HTTP cookies (req.cookies)
+
+// ii) Maintain Sessions (express-session middleware configuration)
+// -----------------------------------------------------------------
 app.use(session({
-    secret: 'my-secret-key', // Used to sign the session ID cookie
+    // 1. secret (Required):
+    //    - Importance: CRITICAL FOR SECURITY.
+    //    - Uses this secret key to sign the session ID cookie (connect.sid) to prevent client-side tampering/forging.
+    secret: 'my-secret-key',
+
+    // 2. resave (Boolean):
+    //    - Importance: PERFORMANCE & DATA CONSISTENCY.
+    //    - `false` (Recommended): Prevents saving session back to store if session was not modified during request. Avoids unnecessary store writes & race conditions.
+    //    - `true`: Forces session to be saved back to store even if un-modified.
     resave: false,
+
+    // 3. saveUninitialized (Boolean):
+    //    - Importance: STORAGE EFFICIENCY & PRIVACY/GDPR COMPLIANCE.
+    //    - `true`: Forces a new/empty ("uninitialized") session to be saved to store & sends session cookie to browser immediately on first request.
+    //    - `false`: Session is only saved & cookie set after user data is added (e.g., upon successful login).
     saveUninitialized: true,
-    cookie: { maxAge: 60000 } // Session expires in 1 minute
+
+    // 4. cookie (Object):
+    //    - Importance: SESSION LIFETIME & SECURITY SETTINGS.
+    //    - Configures options for the session cookie sent to the client browser.
+    cookie: { 
+        maxAge: 60000 // Lifetime of cookie in milliseconds (60,000 ms = 1 minute). Browser auto-deletes cookie after expiry.
+        // httpOnly: true (default) - Prevents client-side JS (XSS) from reading cookie
+        // secure: false - Set to true in production with HTTPS
+    }
 }));
 
 // iv) Protect private routes (Middleware function)
